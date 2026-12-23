@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="تسوّق منتجات مختارة بعناية من تُحفة.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="تُحفة">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>تُحفة</title>
+  <link rel="manifest" href="manifest.json">
+
+  <meta name="theme-color" content="#806B4D">
+  <style>
+    #tohfah-install[hidden] { display: none !important; }
+    #tohfah-install { position: fixed; z-index: 2147483647; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 12px; right: 12px; max-width: 420px; margin: auto; padding: 16px; box-sizing: border-box; background: #171614; color: #FAF8F4; border: 1px solid #806B4D; border-radius: 20px; box-shadow: 0 8px 30px #0005; font: 15px/1.6 system-ui, sans-serif; direction: rtl; }
+    #tohfah-install .heading { display: flex; align-items: center; gap: 12px; }
+    #tohfah-install img { width: 48px; height: 48px; border-radius: 12px; }
+    #tohfah-install strong { color: #F2C16F; font-size: 18px; }
+    #tohfah-install p { margin: 8px 0 12px; }
+    #tohfah-install button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; padding: 10px; width: 100%; }
+    #tohfah-install-action { background: #F2C16F; color: #171614; font-weight: bold !important; }
+    #tohfah-install-dismiss { background: transparent; color: #FAF8F4; }
+  </style>
+</head>
+<body>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+
+  <aside id="tohfah-install" hidden aria-label="تثبيت تطبيق تُحفة">
+    <div class="heading"><img src="icons/Icon-192.png" alt=""><strong>ثبّت تطبيق تُحفة</strong></div>
+    <p id="tohfah-install-text">تصفح، اختر، اطلب بسهولة من شاشة هاتفك الرئيسية.</p>
+    <button id="tohfah-install-action" type="button">تثبيت التطبيق</button>
+    <button id="tohfah-install-dismiss" type="button">ليس الآن</button>
+  </aside>
+  <script>
+    (() => {
+      const banner = document.getElementById('tohfah-install');
+      const action = document.getElementById('tohfah-install-action');
+      const text = document.getElementById('tohfah-install-text');
+      const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      let promptEvent = null;
+      let dismissed = false;
+      try { dismissed = sessionStorage.getItem('tohfah-install-dismissed') === '1'; } catch (_) {}
+      const hide = () => { banner.hidden = true; };
+      const show = () => { if (!standalone() && !dismissed) banner.hidden = false; };
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        promptEvent = event;
+        action.hidden = false;
+        text.textContent = 'تصفح، اختر، اطلب بسهولة من شاشة هاتفك الرئيسية.';
+        show();
+      });
+      if (ios && !standalone()) {
+        action.hidden = true;
+        text.textContent = 'لتثبيت تُحفة، افتح الموقع في Safari، واضغط مشاركة، ثم إضافة إلى الشاشة الرئيسية.';
+        show();
+      }
+      action.addEventListener('click', async () => {
+        if (!promptEvent) return;
+        const event = promptEvent;
+        promptEvent = null;
+        action.disabled = true;
+        try { await event.prompt(); await event.userChoice; }
+        catch (_) { text.textContent = 'يمكنك محاولة التثبيت من قائمة المتصفح.'; }
+        finally { action.disabled = false; hide(); }
+      });
+      document.getElementById('tohfah-install-dismiss').addEventListener('click', () => {
+        dismissed = true;
+        try { sessionStorage.setItem('tohfah-install-dismissed', '1'); } catch (_) {}
+        hide();
+      });
+      window.addEventListener('appinstalled', () => { promptEvent = null; hide(); });
+      matchMedia('(display-mode: standalone)').addEventListener('change', () => { if (standalone()) hide(); });
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
